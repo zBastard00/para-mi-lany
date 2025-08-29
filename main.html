@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Juego de Amor Lany</title>
+  <style>
+    :root {
+      --bg1: #0b0022;
+      --bg2: #3b0055;
+      --accent1: #ff5ca8;
+      --accent2: #ffd1e6;
+    }
+
+    /* Fondo dinámico tipo RTX */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      color: #fff;
+      background: radial-gradient(circle at 50% 0%, var(--bg2), var(--bg1) 80%);
+      overflow: hidden;
+    }
+    .lights {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255, 92, 168, 0.2), transparent 25%),
+        radial-gradient(circle at 85% 80%, rgba(124, 255, 203, 0.15), transparent 20%),
+        radial-gradient(circle at 50% 50%, rgba(255, 209, 230, 0.1), transparent 35%);
+      filter: blur(12px);
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 950px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow:
+        0 4px 30px rgba(0,0,0,0.6),
+        inset 0 0 20px rgba(255,92,168,0.2),
+        0 0 60px rgba(255,92,168,0.3);
+      backdrop-filter: blur(10px);
+      animation: glow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from {
+        box-shadow:
+          0 0 30px var(--accent1),
+          0 0 60px var(--accent2);
+      }
+      to {
+        box-shadow:
+          0 0 60px var(--accent1),
+          0 0 120px var(--accent2);
+      }
+    }
+
+    header h1 {
+      font-family: 'Parisienne', cursive;
+      font-size: 36px;
+      text-align: center;
+      margin: 0 0 15px;
+      text-shadow: 2px 2px 12px var(--accent1);
+    }
+
+    .btn {
+      background: linear-gradient(180deg, var(--accent1), var(--accent2));
+      border: none;
+      padding: 12px 24px;
+      color: white;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      margin: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      transition: transform 0.2s, box-shadow 0.3s;
+    }
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 25px rgba(0,0,0,0.7);
+    }
+    .btn.secondary {
+      background: linear-gradient(180deg, #6b4bff, #4b2bff);
+    }
+
+    main {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .panel {
+      flex: 1;
+      min-width: 260px;
+      background: rgba(255,255,255,0.03);
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.07);
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    .viewport {
+      flex: 2;
+      min-height: 500px;
+      background: rgba(255,255,255,0.02);
+      border-radius: 14px;
+      padding: 15px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.05);
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.7);
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+    }
+
+    .pill {
+      background: rgba(0,0,0,0.3);
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.05);
+      margin: 4px;
+      font-size: 14px;
+    }
+
+    .stage {
+      position: relative;
+      height: 350px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 10%, rgba(255,255,255,0.04), transparent 40%);
+      border: 1px solid rgba(255,255,255,0.05);
+      box-shadow:
+        inset 0 0 20px rgba(0,0,0,0.7),
+        0 0 15px rgba(255,92,168,0.2);
+    }
+
+    .heart {
+      position: absolute;
+      transform: rotate(45deg);
+      cursor: pointer;
+      transition: transform 0.15s ease-in-out;
+      filter:
+        drop-shadow(0 4px 6px rgba(0,0,0,0.7))
+        drop-shadow(0 0 8px var(--accent1));
+    }
+    .heart .core {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, var(--accent1), var(--accent2));
+      border-radius: 8px;
+      filter:
+        drop-shadow(0 8px 20px rgba(255,92,168,0.5))
+        drop-shadow(0 0 6px rgba(255,255,255,0.3));
+    }
+    .heart .core::before,
+    .heart .core::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .heart .core::before { left: -50%; }
+    .heart .core::after  { top: -50%; }
+    .heart:hover {
+      transform: rotate(45deg) scale(1.3);
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: part 1s cubic-bezier(.2,.8,.2,1) forwards;
+    }
+    @keyframes part {
+      0% { opacity: 1; transform: scale(1) translate(0,0); }
+      100% { opacity: 0; transform: scale(0) translate(var(--tx), var(--ty)); }
+    }
+
+    .pauseOverlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.6);
+      z-index: 50;
+    }
+    .pauseOverlay.active { display: flex; }
+    .pauseBox {
+      background: rgba(0,0,0,0.8);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,0,0,0.7);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.75);
+      z-index: 120;
+    }
+    .modal.show { display: flex; }
+    .modal .box {
+      background: rgba(255,255,255,0.02);
+      padding: 25px;
+      border-radius: 16px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 0 30px rgba(255,92,168,0.4);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    /* Overlay final con poema */
+    .final-overlay {
+      position: fixed;
+      inset: 0;
+      background: black;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      text-align: center;
+      font-family: 'Parisienne', cursive;
+      z-index: 9999;
+    }
+    .final-overlay h1 {
+      font-size: 48px;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 10px var(--accent1);
+    }
+    .final-overlay p {
+      font-size: 22px;
+      max-width: 700px;
+      line-height: 1.5;
+      margin-bottom: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="lights"></div>
+
+  <div class="app">
+    <div class="card">
+      <header><h1>Para Lany ❤️ — Juego</h1></header>
+      <main>
+        <div class="panel">
+          <h3>Controles & Progreso</h3>
+          <div>Nivel actual: <strong id="ui_level">1</strong></div>
+          <div>Nivel máximo: <strong id="ui_max">1</strong></div>
+          <label><input type="checkbox" id="prefMusic" checked> Música</label><br />
+          <label><input type="checkbox" id="prefEffects" checked> Efectos</label><br />
+          <button class="btn" id="btnStart">Iniciar Juego</button>
+          <button class="btn" id="btnView">Ver niveles pasados</button>
+        </div>
+        <div class="viewport">
+          <div class="hud">
+            <div class="pill">Nivel: <span id="levelLabel">1</span>/12</div>
+            <div class="pill">Tiempo: <span id="time">15</span>s</div>
+            <div class="pill">Puntos: <span id="score">0</span></div>
+            <div class="pill">Meta: <span id="target">5</span></div>
+            <button class="btn" id="pauseBtn">Pausar</button>
+          </div>
+          <div class="stage" id="stage">
+            <div class="pauseOverlay" id="pauseOverlay">
+              <div class="pauseBox">
+                <h3>Pausa</h3>
+                <button class="btn" id="resumeBtn">Reanudar</button>
+              </div>
+            </div>
+          </div>
+          <small id="levelHint"></small>
+        </div>
+      </main>
+      <footer>Hecho con amor — para Lany ❤️</footer>
+    </div>
+  </div>
+
+  <div class="modal" id="levelModal">
+    <div class="box">
+      <h2 id="modalTitle">Nivel completado</h2>
+      <p id="modalMsg"></p>
+      <div>
+        <button class="btn" id="modalNext">Siguiente</button>
+        <button class="btn secondary" id="modalRetry">Reintentar</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgMusic" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+  <script>
+    // Variables de estado
+    let level = 1,
+        maxLevelReached = 1,
+        score = 0,
+        target = 5,
+        timeLeft = 15,
+        playing = false,
+        spawnTimer = null,
+        tickTimer = null,
+        effectsOn = true,
+        musicOn = true;
+
+    // Elementos del DOM
+    const ui_level     = document.getElementById('ui_level'),
+          ui_max       = document.getElementById('ui_max'),
+          levelLabel   = document.getElementById('levelLabel'),
+          timeEl       = document.getElementById('time'),
+          scoreEl      = document.getElementById('score'),
+          targetEl     = document.getElementById('target'),
+          stage        = document.getElementById('stage'),
+          pauseOverlay = document.getElementById('pauseOverlay'),
+          levelHint    = document.getElementById('levelHint'),
+          bgMusic      = document.getElementById('bgMusic'),
+          modal        = document.getElementById('levelModal'),
+          modalTitle   = document.getElementById('modalTitle'),
+          modalMsg     = document.getElementById('modalMsg'),
+          btnStart     = document.getElementById('btnStart'),
+          btnView      = document.getElementById('btnView'),
+          pauseBtn     = document.getElementById('pauseBtn'),
+          resumeBtn    = document.getElementById('resumeBtn'),
+          modalNext    = document.getElementById('modalNext'),
+          modalRetry   = document.getElementById('modalRetry'),
+          prefMusic    = document.getElementById('prefMusic'),
+          prefEffects  = document.getElementById('prefEffects');
+
+    // Mensajes de ánimo
+    const messages = [
+      'Tu sonrisa hace brillar mis mañanas.',
+      'Cuando me miras siento que todo es posible.',
+      'Eres la fuerza que impulsa mis sueños.',
+      'Tu risa rompe mis nubes y pinta un cielo nuevo.',
+      'Cada paso que das me inspira a ser mejor por ti.'
+    ];
+
+    // Poemas para final
+    const poems = [
+      `En el ocaso de doce aventuras,
+       florece este verso con ternura.
+       Tu nombre guardo en mi latir,
+       y a tu lado quiero por siempre seguir.`,
+      `Doce niveles hoy hemos vencido,
+       y en tu mirada hallo mi sentido.
+       Este poema nace sincero,
+       para ti, mi amor verdadero.`,
+      `Al cerrar el ciclo de emociones,
+       brotan estas sinceras invocaciones.
+       Eres mi luna, mi sol y mi cielo,
+       en cada verso te nombro con anhelo.`,
+      `Doce pasos dimos con pasión,
+       este poema es mi confesión.
+       Tu amor es fuego y lo celebro,
+       en este abrazo que elevo.`,
+      `Finaliza el juego, nace la canción,
+       de un poema escrito con el corazón.
+       Cada letra guarda un suspiro,
+       por ti, mi amor, siempre deliro.`
+    ];
+
+    // Genera ajustes de meta y tiempo según nivel
+    function tuneForLevel(l) {
+      const t       = Math.min(40, Math.ceil(3 + l * 0.9)),
+            timeReq = Math.max(6, Math.ceil(t * 1.2));
+      return { target: t, time: timeReq };
+    }
+
+    // Inicializa UI de nivel
+    function setLevelUI() {
+      const cfg = tuneForLevel(level);
+      target     = cfg.target;
+      timeLeft   = cfg.time;
+      score      = 0;
+      ui_level.textContent   = level;
+      ui_max.textContent     = maxLevelReached;
+      levelLabel.textContent = level;
+      timeEl.textContent     = timeLeft;
+      scoreEl.textContent    = 0;
+      targetEl.textContent   = target;
+      levelHint.innerHTML    = `Atrapa <strong>${target}</strong> corazones en <strong>${timeLeft}</strong>s`;
+      // Limpiar stage
+      stage.querySelectorAll('.heart, .particle').forEach(n => n.remove());
+    }
+
+    // Crea un corazón en posición aleatoria
+    function spawnHeart() {
+      if (!playing) return;
+      const h    = document.createElement('div');
+      h.className= 'heart';
+      const size = 36 + Math.random() * 20;
+      h.style.width  = size + 'px';
+      h.style.height = size + 'px';
+      const x = Math.random() * (stage.clientWidth - size);
+      const y = Math.random() * (stage.clientHeight - size);
+      h.style.left = x + 'px';
+      h.style.top  = y + 'px';
+
+      const core = document.createElement('div');
+      core.className = 'core';
+      h.appendChild(core);
+
+      // Al hacer click
+      h.addEventListener('click', () => {
+        if (!playing) return;
+        score++;
+        scoreEl.textContent = score;
+        createParticles(x + size / 2, y + size / 2);
+        h.remove();
+        if (score >= target) levelComplete(true);
+      }, { once: true });
+
+      stage.appendChild(h);
+      // Desaparece solo
+      setTimeout(() => {
+        if (h.parentElement) h.remove();
+      }, 2600 + Math.random() * 1200);
+    }
+
+    function startSpawn() {
+      spawnTimer = setInterval(spawnHeart, Math.max(280, 900 - level * 30));
+      // Ráfaga inicial
+      for (let i = 0; i < 6; i++) {
+        setTimeout(spawnHeart, i * 120 + Math.random() * 200);
+      }
+    }
+    function stopSpawn() {
+      clearInterval(spawnTimer);
+      spawnTimer = null;
+    }
+
+    function startTick() {
+      tickTimer = setInterval(() => {
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) levelComplete(false);
+      }, 1000);
+    }
+    function stopTick() {
+      clearInterval(tickTimer);
+      tickTimer = null;
+    }
+
+    // Empieza nivel
+    function startLevel() {
+      if (playing) return;
+      playing = true;
+      setLevelUI();
+      startSpawn();
+      startTick();
+      if (musicOn) bgMusic.play();
+    }
+
+    // Pausa y reanuda
+    function pauseGame() {
+      if (!playing) return;
+      playing = false;
+      stopSpawn();
+      stopTick();
+      pauseOverlay.classList.add('active');
+    }
+    function resumeGame() {
+      if (playing) return;
+      playing = true;
+      pauseOverlay.classList.remove('active');
+      startSpawn();
+      startTick();
+    }
+
+    // Completar nivel
+    function levelComplete(success) {
+      stopSpawn();
+      stopTick();
+      playing = false;
+      // Si fue el nivel 12 y éxito → finalizar
+      if (success && level === 12) {
+        showFinalPoem();
+        return;
+      }
+      // Mostrar modal
+      modalTitle.textContent = success ? '¡Nivel completado!' : 'Nivel no completado';
+      modalMsg.innerHTML     = success
+        ? messages[Math.floor(Math.random() * messages.length)]
+        : 'No alcanzaste la meta. ¡Reintenta!';
+      modal.classList.add('show');
+
+      modalNext.onclick = () => {
+        modal.classList.remove('show');
+        if (success) {
+          level = Math.min(12, level + 1);
+          maxLevelReached = Math.max(maxLevelReached, level);
+        }
+        startLevel();
+      };
+      modalRetry.onclick = () => {
+        modal.classList.remove('show');
+        startLevel();
+      };
+    }
+
+    // Partículas al capturar corazón
+    function createParticles(cx, cy) {
+      if (!effectsOn) return;
+      for (let i = 0; i < 15; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = 4 + Math.random() * 6;
+        p.style.width  = size + 'px';
+        p.style.height = size + 'px';
+        p.style.left   = cx + 'px';
+        p.style.top    = cy + 'px';
+        const angle = Math.random() * 2 * Math.PI;
+        const dist  = Math.random() * 100 + 20;
+        p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+        p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+        stage.appendChild(p);
+        setTimeout(() => p.remove(), 1000 + Math.random() * 300);
+      }
+    }
+
+    // Muestra la carta final con poema
+    function showFinalPoem() {
+      // Detener música
+      bgMusic.pause();
+      // Crear overlay
+      const overlay = document.createElement('div');
+      overlay.className = 'final-overlay';
+      // Seleccionar un poema aleatorio
+      const poem = poems[Math.floor(Math.random() * poems.length)];
+      overlay.innerHTML = `
+        <h1>Para Lany ❤️</h1>
+        <p>${poem}</p>
+        <button class="btn" id="restartBtn">Volver a jugar</button>
+      `;
+      document.body.appendChild(overlay);
+      // Al reiniciar, recarga la página
+      document.getElementById('restartBtn').onclick = () => location.reload();
+    }
+
+    // Controles de interfaz
+    btnStart.onclick   = startLevel;
+    btnView.onclick    = () => alert('Nivel máximo alcanzado: ' + maxLevelReached);
+    pauseBtn.onclick   = pauseGame;
+    resumeBtn.onclick  = resumeGame;
+    prefMusic.onchange = () => {
+      musicOn = prefMusic.checked;
+      if (musicOn) bgMusic.play();
+      else bgMusic.pause();
+    };
+    prefEffects.onchange = () => {
+      effectsOn = prefEffects.checked;
+    };
+
+    // Ajustar volumen
+    bgMusic.volume = 0.16;
+  </script>
+</body>
+</html>
